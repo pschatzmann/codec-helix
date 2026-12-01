@@ -225,8 +225,23 @@ class CommonHelix {
 #ifdef ARDUINO
     time_last_write = millis();
 #endif
-    size_t result = frame_buffer.writeArray((uint8_t *)in_ptr, in_size);
+    const uint8_t *data = (const uint8_t *)in_ptr;
+    size_t result = 0;
+    // Accept all input. If the frame buffer is full and the decoder cannot
+    // consume anything, we discard the unusable data so that input progresses.
+    while (result < in_size) {
+      result += frame_buffer.writeArray(data + result, in_size - result);
+      decodeAvailable();
+      if (result < in_size && frame_buffer.isFull()) {
+        discardUnusableData();
+      }
+    }
 
+    return result;
+  }
+
+  /// Decodes all frames that are complete enough to be decoded
+  void decodeAvailable() {
     while (frame_buffer.available() >= minFrameBufferSize()) {
       if (!presync()) break;
       int rc = decode();
@@ -234,8 +249,18 @@ class CommonHelix {
 
       LOGI_HELIX("rc: %d - available %d", rc, frame_buffer.available());
     }
+  }
 
-    return result;
+  /// Removes the data up to the next sync word after the first byte. If there
+  /// is no further sync word the whole buffer is dropped.
+  void discardUnusableData() {
+    int pos = findSynchWord(1);
+    LOGW_HELIX("discarding unusable data: next sync %d", pos);
+    if (pos > 0) {
+      frame_buffer.clearArray(pos);
+    } else {
+      frame_buffer.reset();
+    }
   }
 
 #if defined(ARDUINO) || defined(HELIX_PRINT)

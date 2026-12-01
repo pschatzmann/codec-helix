@@ -109,7 +109,8 @@ class MP3DecoderHelix : public CommonHelix {
     int result = MP3FindSyncWord(frame_buffer.data() + offset,
                                  frame_buffer.available() - offset);
     if (result < 0) return result;
-    return offset == 0 ? result : result - offset;
+    // report the position relative to the start of the buffer
+    return result + offset;
   }
 
   /// decods the data and removes the decoded frame from the buffer
