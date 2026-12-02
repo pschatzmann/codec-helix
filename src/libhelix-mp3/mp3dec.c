@@ -359,6 +359,12 @@ int MP3Decode(HMP3Decoder hMP3Decoder, unsigned char **inbuf, int *bytesLeft, sh
 		*inbuf += mp3DecInfo->nSlots;
 		*bytesLeft -= (mp3DecInfo->nSlots);
 	} else {
+		/* a frame header with a frame size smaller than its side info gives a negative
+		 * nSlots: invalid, and it must not reach memcpy() */
+		if (mp3DecInfo->nSlots < 0) {
+			MP3ClearBadFrame(mp3DecInfo, outbuf);
+			return ERR_MP3_INVALID_FRAMEHEADER;
+		}
 		/* out of data - assume last or truncated frame */
 		if (mp3DecInfo->nSlots > *bytesLeft) {
 			MP3ClearBadFrame(mp3DecInfo, outbuf);

@@ -191,6 +191,11 @@ int DecodeSBRBitstream(AACDecInfo *aacDecInfo, int chBase)
 	if (aacDecInfo->currBlockID != AAC_ID_FIL || (aacDecInfo->fillExtType != EXT_SBR_DATA && aacDecInfo->fillExtType != EXT_SBR_DATA_CRC))
 		return ERR_AAC_NONE;
 
+	/* an SBR fill element needs a channel slot: a second one after the last
+	 * SCE/CPE is invalid (and would index past the per-channel SBR state) */
+	if (chBase < 0 || chBase >= AAC_MAX_NCHANS)
+		return ERR_AAC_SBR_NCHANS_TOO_HIGH;
+
 	SetBitstreamPointer(&bsi, aacDecInfo->fillCount, aacDecInfo->fillBuf);
 	if (GetBits(&bsi, 4) != (unsigned int)aacDecInfo->fillExtType)
 		return ERR_AAC_SBR_BITSTREAM;

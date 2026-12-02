@@ -111,7 +111,7 @@ class AACDecoderHelix : public CommonHelix {
     LOGD_HELIX( "decode");
     int processed = 0;
     int available = frame_buffer.available();
-    int bytes_left = frame_buffer.available();
+    int bytes_left = decodableBytes();
     uint8_t *data = frame_buffer.data();
     int rc = AACDecode(decoder, &data, &bytes_left, (short *)pcm_buffer.data());
     if (rc == 0) {    

@@ -290,7 +290,7 @@ int AACFlushCodec(HAACDecoder hAACDecoder)
  **************************************************************************************/
 int AACDecode(HAACDecoder hAACDecoder, unsigned char **inbuf, int *bytesLeft, short *outbuf)
 {
-	int err, offset, bitOffset, bitsAvail;
+	int err, offset, bitOffset, bitsAvail, frameLen;
 	int ch, baseChan, elementChans;
 	unsigned char *inptr;
 	AACDecInfo *aacDecInfo = (AACDecInfo *)hAACDecoder;
@@ -334,6 +334,18 @@ int AACDecode(HAACDecoder hAACDecoder, unsigned char **inbuf, int *bytesLeft, sh
 				return ERR_AAC_INDATA_UNDERFLOW;
 			inptr += offset;
 			bitsAvail -= (offset << 3);
+
+			/* Decode only whole frames. On a partial frame the decoder would run to the
+			 * end (reading past the data) and update its state (overlap, TNS, PNS)
+			 * before reporting the underflow, so the retry with the whole frame
+			 * would produce wrong output. */
+			if (bitsAvail < (7 << 3))
+				return ERR_AAC_INDATA_UNDERFLOW;
+			frameLen = ((inptr[3] & 0x03) << 11) | (inptr[4] << 3) | (inptr[5] >> 5);
+			if (frameLen < 7 || frameLen > 7 + 2 + 4 * AAC_MAX_NCHANS * (6144 / 8))
+				return ERR_AAC_INVALID_ADTS_HEADER;	/* corrupt length: let the caller resync */
+			if (frameLen > (bitsAvail >> 3))
+				return ERR_AAC_INDATA_UNDERFLOW;
 
 			err = UnpackADTSHeader(aacDecInfo, &inptr, &bitOffset, &bitsAvail);
 			if (err)

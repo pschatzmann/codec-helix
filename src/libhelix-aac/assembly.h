@@ -459,8 +459,8 @@ static __inline int FASTABS(int x)
 	int sign;
 
 	sign = x >> (sizeof(int) * 8 - 1);
-	x ^= sign;
-	x -= sign;
+	/* unsigned arithmetic: FASTABS(INT_MIN) must not overflow */
+	x = (int)(((unsigned int)x ^ (unsigned int)sign) - (unsigned int)sign);
 
 	return x;
 }

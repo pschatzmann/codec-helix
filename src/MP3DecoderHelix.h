@@ -86,6 +86,12 @@ class MP3DecoderHelix : public CommonHelix {
   }
 
  protected:
+  /// the end marker appended by flush(): a valid MPEG-1 Layer III header
+  const uint8_t *endSyncWord() override {
+    static const uint8_t marker[END_MARKER_LEN] = {0xFF, 0xFB, 0x90, 0x00};
+    return marker;
+  }
+
   HMP3Decoder decoder = nullptr;
   MP3DataCallback pcmCallback = nullptr;
   MP3InfoCallback infoCallback = nullptr;
@@ -118,7 +124,7 @@ class MP3DecoderHelix : public CommonHelix {
   /// error code
   int decode() override {
     int available = frame_buffer.available();
-    int bytes_left = frame_buffer.available();
+    int bytes_left = decodableBytes();
     LOGI_HELIX( "decode: %d (left:%d)", available, bytes_left);
     uint8_t *data = frame_buffer.data();
     int rc = MP3Decode(decoder, &data, &bytes_left, (short *)pcm_buffer.data(),

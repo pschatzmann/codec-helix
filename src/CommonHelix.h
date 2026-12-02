@@ -100,8 +100,20 @@ class CommonHelix {
   uint64_t timeOfLastResult() { return time_last_result; }
 #endif
 
-  /// Decode all open packets
+  /**
+   * @brief Decodes all open packets, including the last frame. Call it at the
+   * end of the stream. A frame is only decoded when a sync word follows it, so
+   * flush() appends an end marker (a valid frame header) for the decoding and
+   * removes it again. A partially received frame is not decoded.
+   */
   void flush() {
+    // make room for the marker by decoding the complete frames first
+    if (frame_buffer.availableForWrite() < END_MARKER_LEN) decodeAvailable();
+    if (frame_buffer.availableForWrite() < END_MARKER_LEN) return;
+
+    frame_buffer.writeArray(endSyncWord(), END_MARKER_LEN);
+    // the marker is visible for the sync search, but it is not frame data
+    reserved_tail = END_MARKER_LEN;
     int rc = 1;
     while (rc >= 0) {
       // we must start with sych word
@@ -109,10 +121,12 @@ class CommonHelix {
       // we must end with synch world
       if (findSynchWord(3) < 0) break;
       rc = decode();
+      // resynch() removes the processed data
       if (!resynch(rc)) break;
-      // remove processed data
-      if (rc > 0) frame_buffer.clearArray(rc);
     }
+    // the marker was not consumed by any frame: remove it again
+    reserved_tail = 0;
+    frame_buffer.removeEnd(END_MARKER_LEN);
   }
 
   /// Provides the maximum frame size in bytes - this is allocated on the heap
@@ -139,6 +153,18 @@ class CommonHelix {
 #endif
 
  protected:
+  static const int END_MARKER_LEN = 4;
+  int reserved_tail = 0;  // bytes at the end of frame_buffer that are not frame data
+
+  /// the bytes that the decoders may use for a frame
+  int decodableBytes() { return MAX(frame_buffer.available() - reserved_tail, 0); }
+
+  /// the end marker appended by flush(): a valid ADTS header (AAC)
+  virtual const uint8_t *endSyncWord() {
+    static const uint8_t marker[END_MARKER_LEN] = {0xFF, 0xF1, 0x50, 0x80};
+    return marker;
+  }
+
   bool active = false;
   bool is_raw = false;
   Vector<uint8_t> pcm_buffer{0};
@@ -222,6 +248,9 @@ class CommonHelix {
   /// Decoding Loop: We decode the procided data until we run out of data
   virtual size_t writeChunk(const void *in_ptr, size_t in_size) {
     LOGI_HELIX("writeChunk %zu", in_size);
+    // not started (or already ended): there is no frame buffer, so nothing can
+    // be accepted. Returning 0 lets the caller stop instead of looping forever.
+    if (!active) return 0;
 #ifdef ARDUINO
     time_last_write = millis();
 #endif

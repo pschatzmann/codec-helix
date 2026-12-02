@@ -254,6 +254,12 @@ class SingleBuffer : public BaseBuffer<T> {
     }
   }
 
+  /// removes len bytes from the end of the available data
+  void removeEnd(int len) {
+    if (len <= 0) return;
+    current_write_pos = MAX(current_read_pos, current_write_pos - len);
+  }
+
   /// If we load values directly into the address we need to set the avialeble
   /// size
   size_t setAvailable(size_t available_size) {

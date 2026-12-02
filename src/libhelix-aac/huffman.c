@@ -334,17 +334,19 @@ static void UnpackZeros(int nVals, int *coef)
 
 	/* add pulse data, if present */
 	pi = &psi->pulseInfo[ch];
-	if (pi->pulseDataPresent) {
+	/* startSFB must be a coded band (corrupt values would index past sfbTab) */
+	if (pi->pulseDataPresent && pi->startSFB <= icsInfo->maxSFB) {
 		coef = psi->coef[ch];
 		offset = sfbTab[pi->startSFB];
 		for (i = 0; i < pi->numPulse; i++) {
 			offset += pi->offset[i];
+			/* corrupt pulse data must not index past the spectrum (checked before the read) */
+			if (offset >= NSAMPS_LONG) break;
 			if (coef[offset] > 0)
 				coef[offset] += pi->amp[i];
 			else
 				coef[offset] -= pi->amp[i];
 		}
-		ASSERT(offset < NSAMPS_LONG);
 	}
 }
 

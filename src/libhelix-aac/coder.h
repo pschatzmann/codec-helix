@@ -181,9 +181,10 @@ typedef struct _TNSInfo {
 typedef struct _GainControlInfo {
     unsigned char gainControlDataPresent;
     unsigned char maxBand;
-    unsigned char adjNum[MAX_GAIN_BANDS][MAX_GAIN_WIN];
-    unsigned char alevCode[MAX_GAIN_BANDS][MAX_GAIN_WIN][MAX_GAIN_ADJUST];
-    unsigned char alocCode[MAX_GAIN_BANDS][MAX_GAIN_WIN][MAX_GAIN_ADJUST];
+    /* bands are indexed 1..maxBand (maxBand is 0..3), so index 3 needs 4 entries */
+    unsigned char adjNum[MAX_GAIN_BANDS + 1][MAX_GAIN_WIN];
+    unsigned char alevCode[MAX_GAIN_BANDS + 1][MAX_GAIN_WIN][MAX_GAIN_ADJUST];
+    unsigned char alocCode[MAX_GAIN_BANDS + 1][MAX_GAIN_WIN][MAX_GAIN_ADJUST];
 } GainControlInfo;
 
 typedef struct _ICSInfo {
