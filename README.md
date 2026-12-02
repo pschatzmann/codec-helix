@@ -116,7 +116,7 @@ out the metadata
 ## Documentation
 
 - [Desktop Tests](https://github.com/pschatzmann/codec-helix/blob/main/docs/DesktopTests.md): building and running the tests, sanitizers and fuzzing
-- The [Class Documentation can be found here](https://pschatzmann.github.io/codec-helix/html/annotated.html)
+- The [Class Documentation can be found here](https://pschatzmann.github.io/codec-helix/annotated.html)
 - aac [readme.txt](https://github.com/pschatzmann/codec-helix/blob/main/src/libhelix-aac/readme.txt)
 - mp3 [readme.txt](https://github.com/pschatzmann/codec-helix/blob/main/src/libhelix-mp3/readme.txt)
 - I also suggest that you have a look at [my related blogs](https://www.pschatzmann.ch/home/tag/codecs/)
