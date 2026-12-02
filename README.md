@@ -112,13 +112,10 @@ Try to avoid to send metadata to the decoder: in most cases the decoder can auto
 might not and crash. Use the [functionality of the AudioTools](https://github.com/pschatzmann/arduino-audio-tools/wiki/Audio-Metadata#metadata-and-decoders) to filter 
 out the metadata
 
-## Desktop Tests
-
-The decoders can be tested on the desktop with CMake and ctest. See [docs/DesktopTests.md](docs/DesktopTests.md) for the requirements, options, test list, sanitizers and fuzzing.
 
 ## Documentation
 
-- [Desktop Tests](docs/DesktopTests.md): building and running the tests, sanitizers and fuzzing
+- [Desktop Tests](https://github.com/pschatzmann/codec-helix/blob/main/docs/DesktopTests.md): building and running the tests, sanitizers and fuzzing
 - The [Class Documentation can be found here](https://pschatzmann.github.io/codec-helix/html/annotated.html)
 - aac [readme.txt](https://github.com/pschatzmann/codec-helix/blob/main/src/libhelix-aac/readme.txt)
 - mp3 [readme.txt](https://github.com/pschatzmann/codec-helix/blob/main/src/libhelix-mp3/readme.txt)
